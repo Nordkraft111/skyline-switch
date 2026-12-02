@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b141c">
+  <title>Skyline Switch</title>
+  <style>
+:root {
+  color-scheme: dark;
+  --ink: #0b141c;
+  --paper: #fcf1de;
+  --muted: #adbdc4;
+  --soft: #7f969f;
+  --line: #263944;
+  --panel: #111e27;
+  --accent: #ffc267;
+  --cyan: #74d8c3;
+  --display: "Avenir Next Condensed", "Arial Narrow", Impact, sans-serif;
+  --system: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --mono: "SFMono-Regular", Menlo, Consolas, monospace;
+  font: 16px/1.4 var(--system);
+  color: var(--paper);
+  background: var(--ink);
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  min-width: 0;
+  min-height: 100vh;
+  background:
+      radial-gradient(ellipse at 16% -8%, #254049 0%, transparent 58%),
+      radial-gradient(ellipse at 91% 105%, #152b31 0%, transparent 52%),
+      var(--ink);
+}
+body, button, select { -webkit-font-smoothing: antialiased; }
+button, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled, select:disabled { cursor: default; }
+button:focus-visible, select:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+button, select { min-height: 44px; }
+.shell {
+  width: min(100% - 64px, 1240px);
+  margin-inline: auto;
+  padding-block: clamp(24px, 5.6vw, 68px) 36px;
+}
+.masthead {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 28px;
+}
+.identity { display: flex; align-items: center; gap: clamp(13px, 2vw, 24px); min-width: 0; }
+.brand-mark {
+  width: 61px; height: 61px; flex: 0 0 61px;
+  background: #162833; border: 1px solid #50717b; border-radius: 15px;
+  display: flex; align-items: center; justify-content: center; gap: 5px;
+}
+.brand-mark i { width: 5px; height: 20px; transform: skew(-23deg); background: var(--accent); border-radius: 1px; }
+.brand-mark i:nth-child(2) { height: 33px; }
+.brand-mark i:nth-child(3) { height: 23px; }
+h1 {
+  font: 900 clamp(48px, 7.2vw, 103px)/.9 var(--display);
+  letter-spacing: -.032em;
+  margin: 0;
+  text-wrap: balance;
+}
+h1 em { color: var(--accent); font-style: normal; }
+.identity p { margin: 7px 0 0; font-size: clamp(13px, 1.48vw, 18px); color: var(--muted); }
+.quiet {
+  color: var(--muted); border-radius: 10px; background: #101c25; border: 1px solid #39515c;
+  padding: 9px 15px; white-space: nowrap;
+}
+.quiet:hover { color: var(--paper); border-color: #99b7be; }
+.audio[aria-pressed="true"] { color: var(--cyan); border-color: var(--cyan); }
+.audio span { margin-inline-end: .35em; }
+.console {
+  background: #0e1921;
+  border: 1px solid #45626b;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: 0 24px 70px #0005, 0 1px 0 #d0ded010 inset;
+}
+.station-bar {
+  min-height: 72px; display: flex; align-items: stretch; justify-content: space-between;
+  border-bottom: 1px solid var(--line); background: #182832;
+}
+.station {
+  display: flex; align-items: center; gap: 10px; padding-inline: 24px;
+  letter-spacing: .04em; color: #d4e0e0; font-size: .83rem; font-weight: 650;
+}
+.station i, figcaption i { width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); flex: 0 0 8px; }
+.station[data-state="paused"] i { background: var(--accent); }
+.station[data-state="ended"] i { background: #b6a7f3; }
+.meters { display: grid; grid-template-columns: repeat(3, minmax(75px, 108px)); margin: 0; }
+.meters div { border-inline-start: 1px solid #38505b; padding: 10px 16px; min-width: 0; }
+dt, .switch-role, .incoming > span:first-child, .course label, .best span:first-child {
+  color: var(--muted); font: 600 .71rem/1.25 var(--mono); letter-spacing: .08em; text-transform: uppercase;
+}
+dd { margin: 1px 0 0; font: 800 1.38rem/1.15 var(--mono); font-variant-numeric: tabular-nums; }
+dd#time { color: var(--accent); }
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(232px, 28%); }
+.yard {
+  margin: 0; min-width: 0; overflow: hidden; position: relative; display: flex; flex-direction: column;
+  justify-content: center;
+  background: radial-gradient(at 73% 25%, #133147, transparent 70%), #0d1b25;
+}
+.incoming {
+  z-index: 1; display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 12px 23px 4px;
+  flex-wrap: wrap;
+}
+.incoming strong {
+  padding: 5px 10px; color: #0e1921; background: var(--accent); border-radius: 6px;
+  font: 800 .85rem/1.2 var(--mono); white-space: nowrap;
+}
+.incoming strong[data-gate="1"] { background: #a1d8ff; }
+.incoming strong[data-gate="2"] { background: #a8e9c9; }
+.incoming strong[data-gate="3"] { background: #e2bcff; }
+.incoming strong[data-gate="-1"] { color: var(--paper); background: #2e434e; }
+.next { color: var(--muted); font: .73rem/1.2 var(--mono); }
+canvas { display: block; width: 100%; height: auto; aspect-ratio: 800 / 360; }
+figcaption {
+  min-height: 49px; display: flex; flex-wrap: wrap; align-items: center; gap: 5px 9px; padding: 9px 23px 13px;
+  color: var(--muted); font-size: .85rem;
+}
+figcaption i { width: 6px; height: 6px; flex-basis: 6px; background: #58797f; }
+#last-delivery { margin-inline-start: auto; font: 700 .71rem/1.2 var(--mono); color: #ffc0a7; }
+#last-delivery[data-hit="true"] { color: var(--cyan); }
+.controls {
+  padding: clamp(16px, 2.25vw, 28px); border-inline-start: 1px solid var(--line);
+  display: flex; flex-direction: column; justify-content: space-between; gap: 23px;
+  background: linear-gradient(150deg, #16242d, #0e181f);
+}
+.switches { display: grid; gap: 10px; }
+.switch {
+  text-align: left; border: 1px solid #3e5866; border-radius: 12px; color: var(--paper);
+  background: #1a303b; display: grid; grid-template-columns: 1fr auto; align-items: center;
+  column-gap: 10px; row-gap: 3px; padding: 12px 14px; min-height: 73px; touch-action: manipulation;
+}
+.switch:hover:not(:disabled) { background: #24414e; border-color: #87b4ba; }
+.switch:active:not(:disabled) { background: #305464; }
+.switch:disabled { opacity: .67; }
+.switch[data-action="change"] { border-color: var(--accent); background: #3c322a; }
+.switch[data-action="change"]:hover:not(:disabled) { border-color: #ffda9c; background: #493a29; }
+.switch[data-action="ready"] { border-color: #527d77; }
+.switch-role { grid-column: 1; display: block; }
+.switch-role span { color: var(--cyan); margin-inline-end: 4px; }
+.switch strong { grid-column: 1; font: 750 1.42rem/1.08 var(--display); }
+.switch small { grid-column: 1; min-height: 1em; font-size: .75rem; color: var(--muted); }
+.switch[data-action="change"] small { color: #ffd695; font-weight: 750; }
+kbd {
+  grid-area: 1 / 2 / span 3; padding: 5px 9px; min-width: 30px; text-align: center;
+  border: 1px solid #557680; border-bottom-width: 3px; border-radius: 6px; color: #e8f5f2;
+  font: 800 .9rem/1.2 var(--mono); background: #0f2029;
+}
+.dispatch { display: grid; gap: 11px; }
+.dispatch p { margin: 0; }
+.dispatch-copy { min-height: 54px; }
+#direction { color: #e2eeec; font-size: .94rem; font-weight: 700; }
+#secondary { margin-top: 5px; font-size: .81rem; color: var(--muted); }
+.primary {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 53px;
+  color: #1d1b19; background: var(--accent); border: 1px solid white; border-radius: 11px;
+  padding: 10px 15px; font-weight: 800; letter-spacing: -.01em;
+}
+.primary:hover { background: #ffda9c; }
+.primary:active { background: #e9a449; }
+.primary span { font-size: 1.35rem; line-height: 1; }
+.restart { border-color: #38505a; }
+.foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 15px; margin-top: 16px; flex-wrap: wrap;
+}
+.course { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; min-width: 0; }
+.course select {
+  max-width: 100%; color: var(--paper); background: var(--panel); border: 1px solid #48636d;
+  border-radius: 8px; padding: 7px 24px 7px 10px; font-weight: 700;
+}
+#course-detail { color: var(--muted); font-size: .81rem; }
+.best { display: flex; align-items: center; gap: 11px; }
+.best strong { color: var(--cyan); margin-inline-start: 3px; }
+.privacy { font-size: .76rem; color: var(--soft); }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+@media (max-width: 880px) {
+  .shell { width: calc(100% - 40px); }
+  .controls { gap: 13px; }
+}
+@media (max-width: 690px) {
+  .shell { width: calc(100% - 24px); padding-top: 20px; }
+  .masthead { margin-bottom: 18px; }
+  .brand-mark { display: none; }
+  .audio { padding-inline: 9px; font-size: .8rem; }
+  .audio span { display: none; }
+  .console { border-radius: 14px; }
+  .station-bar { min-height: 57px; }
+  .station { padding-inline: 10px; letter-spacing: 0; font-size: .74rem; gap: 6px; }
+  .meters { grid-template-columns: repeat(3, minmax(49px, 70px)); }
+  .meters div { padding: 8px; }
+  dt { font-size: .63rem; }
+  dd { font-size: 1.14rem; }
+  .work { grid-template-columns: 1fr; }
+  .incoming { min-height: 44px; gap: 8px; padding: 8px 12px 0; }
+  figcaption { min-height: 36px; padding: 5px 12px 7px; }
+  .controls { border-inline-start: 0; border-block-start: 1px solid var(--line); padding: 12px; }
+  .switches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .switch { padding: 9px; min-height: 61px; }
+  .switch strong { font-size: 1.3rem; }
+  .switch-role { font-size: .61rem; letter-spacing: .025em; }
+  .dispatch { gap: 8px; }
+  .dispatch-copy { min-height: 0; }
+  .foot { margin-top: 12px; }
+}
+
+</style>
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="identity">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><h1>Skyline <em>Switch</em></h1><p>A 45-second co-op routing game</p></div>
+      </div>
+      <button id="sound" class="quiet audio" type="button" aria-pressed="false"><span aria-hidden="true">◖))</span> Sound</button>
+    </header>
+
+    <section class="console" aria-label="Switchyard">
+      <div class="station-bar">
+        <div class="station"><i aria-hidden="true"></i><span id="station">Yard ready</span></div>
+        <dl class="meters">
+          <div><dt>Time</dt><dd id="time">45.0</dd></div>
+          <div><dt>Score</dt><dd id="score">0</dd></div>
+          <div><dt>Streak</dt><dd id="streak">0</dd></div>
+        </dl>
+      </div>
+      <div class="work">
+        <figure class="yard" aria-label="Switchyard map" tabindex="-1">
+          <div class="incoming">
+            <span id="incoming-label">First delivery</span>
+            <strong id="destination" data-gate="0">A · Upper</strong>
+            <span id="next" class="next" hidden></span>
+          </div>
+          <canvas id="map" width="800" height="360" aria-hidden="true"></canvas>
+          <figcaption>
+            <i aria-hidden="true"></i><span id="yard-note">Set both switches to the lit gate.</span>
+            <span id="last-delivery" hidden></span>
+          </figcaption>
+        </figure>
+        <aside class="controls" aria-label="Switch controls">
+          <div class="switches">
+            <button id="switch-one" class="switch" type="button" aria-keyshortcuts="A">
+              <span class="switch-role"><span>Player 1</span> Line</span>
+              <strong id="group">North</strong>
+              <small id="group-action"></small>
+              <kbd>A</kbd>
+            </button>
+            <button id="switch-two" class="switch" type="button" aria-keyshortcuts="L">
+              <span class="switch-role"><span>Player 2</span> Gate</span>
+              <strong id="level">Upper</strong>
+              <small id="level-action"></small>
+              <kbd>L</kbd>
+            </button>
+          </div>
+          <div class="dispatch">
+            <div class="dispatch-copy">
+              <p id="direction">Switch line first, then gate. Deliver the lit letter.</p>
+              <p id="secondary">Share the keys or play solo.</p>
+            </div>
+            <button id="primary" class="primary" type="button">Start run <span aria-hidden="true">→</span></button>
+            <button id="restart" class="quiet restart" type="button" hidden>End and reset</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section class="foot" aria-label="Course and best run">
+      <div class="course">
+        <label for="course">Course</label>
+        <select id="course"></select>
+        <span id="course-detail"></span>
+      </div>
+      <div class="best">
+        <span>Local best <strong id="best">—</strong></span>
+        <span class="privacy">On this device</span>
+      </div>
+    </section>
+    <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <noscript><p>Skyline Switch requires JavaScript to run this local game.</p></noscript>
+  <script type="module">
+const DURATION = 45000;
+
+const courses = [
+  {
+    id: 'night',
+    label: 'Night Shift',
+    description: 'A steady opening builds to a faster mix of all four routes.',
+    opening: 700,
+    targets: [1, 2, 0, 3, 2, 1, 3, 0, 2, 3, 1, 0],
+    intervals: [[2200, 2100, 2300], [1790, 1640, 1830], [1390, 1290, 1460]],
+  },
+  {
+    id: 'crosswind',
+    label: 'Crosswind',
+    description: 'Packets cross between sides in quick succession, with long holds on the same level.',
+    opening: 650,
+    targets: [2, 0, 2, 1, 3, 1, 3, 0, 2, 0, 3, 1],
+    intervals: [[2190, 1900, 2140], [1670, 1520, 1770], [1230, 1400, 1190]],
+  },
+  {
+    id: 'rush',
+    label: 'Rush Hour',
+    description: 'The tightest spacing, with routes that often change both switches.',
+    opening: 600,
+    targets: [3, 0, 1, 2, 1, 3, 0, 2, 1, 0, 3, 2],
+    intervals: [[1840, 1740, 1920], [1460, 1530, 1370], [1120, 1210, 1180]],
+  },
+];
+
+const STAGES = Object.freeze(
+  courses.map(({ id, label, description }) => Object.freeze({ id, label, description })),
+);
+
+const pace = [
+  { until: 14000, preview: 1540, betweenSwitches: 620, afterSecondSwitch: 610 },
+  { until: 28000, preview: 1320, betweenSwitches: 580, afterSecondSwitch: 560 },
+  { until: DURATION, preview: 1080, betweenSwitches: 520, afterSecondSwitch: 500 },
+];
+
+const routes = ['A', 'B', 'C', 'D'];
+
+function routeName(target) {
+  return routes[target];
+}
+
+function createRun(stageId = STAGES[0].id) {
+  const course = courses.find(({ id }) => id === stageId) ?? courses[0];
+  const packets = [];
+  let start = course.opening;
+
+  while (start < DURATION) {
+    const index = packets.length;
+    const tier = pace.findIndex(({ until }) => start < until);
+    const { preview, betweenSwitches, afterSecondSwitch } = pace[tier];
+    const first = start + preview;
+    const second = first + betweenSwitches;
+    const end = second + afterSecondSwitch;
+    if (end >= DURATION) break;
+
+    packets.push({
+      id: index + 1,
+      target: course.targets[index % course.targets.length],
+      start,
+      first,
+      second,
+      end,
+      group: null,
+      level: null,
+      hit: null,
+    });
+
+    const intervals = course.intervals[tier];
+    start += intervals[index % intervals.length];
+  }
+
+  return {
+    stageId: course.id,
+    switches: [0, 0],
+    packets,
+    elapsed: 0,
+    score: 0,
+    streak: 0,
+    bestStreak: 0,
+    hits: 0,
+    misses: 0,
+    status: 'running',
+  };
+}
+
+function advance(run, elapsed) {
+  if (run.status === 'ended' || !Number.isFinite(elapsed) || elapsed < run.elapsed) return run;
+  run.elapsed = Math.min(elapsed, DURATION);
+
+  for (const packet of run.packets) {
+    if (packet.start > run.elapsed) break;
+    if (packet.hit !== null) continue;
+
+    // The switches hold their last positions throughout the elapsed interval.
+    if (packet.group === null && packet.first <= run.elapsed) packet.group = run.switches[0];
+    if (packet.level === null && packet.second <= run.elapsed) packet.level = run.switches[1];
+    if (packet.end > run.elapsed) continue;
+
+    packet.hit = packet.target === packet.group * 2 + packet.level;
+    if (packet.hit) {
+      run.score += 100 + 25 * Math.min(run.streak, 4);
+      run.streak += 1;
+      run.bestStreak = Math.max(run.bestStreak, run.streak);
+      run.hits += 1;
+    } else {
+      run.streak = 0;
+      run.misses += 1;
+    }
+  }
+
+  if (run.elapsed === DURATION) run.status = 'ended';
+  return run;
+}
+
+function flip(run, index, elapsed) {
+  advance(run, elapsed);
+  if (run.status === 'running' && Number.isFinite(elapsed) && elapsed >= run.elapsed && (index === 0 || index === 1)) {
+    run.switches[index] = 1 - run.switches[index];
+  }
+  return run;
+}
+
+
+const WIDTH = 800;
+const HEIGHT = 360;
+const COLORS = ["#ffc267", "#a1d8ff", "#a8e9c9", "#e2bcff"];
+const INBOUND = [[99, 180], [146, 180], [195, 180], [254, 180]];
+const LINE_Y = [106, 254];
+const GATE_Y = [70, 140, 220, 290];
+const LINE_ROUTES = LINE_Y.map(y => [[254, 180], [332, 180], [381, y], [470, y]]);
+const GATE_ROUTES = GATE_Y.map((y, i) => {
+    const from = LINE_Y[Math.floor(i / 2)];
+    return [[470, from], [519, from], [569, y], [634, y]];
+});
+
+function track(ctx, path, color, width) {
+    const [start, first, second, end] = path;
+    ctx.beginPath();
+    ctx.moveTo(...start);
+    ctx.bezierCurveTo(...first, ...second, ...end);
+    ctx.lineWidth = width;
+    ctx.strokeStyle = color;
+    ctx.stroke();
+}
+
+function point(path, t) {
+    const v = 1 - t;
+    return [0, 1].map(i => v ** 3 * path[0][i] + 3 * v ** 2 * t * path[1][i] + 3 * v * t ** 2 * path[2][i] + t ** 3 * path[3][i]);
+}
+
+function box(ctx, x, y, width, height, fill, stroke) {
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, 8);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+}
+
+function label(ctx, text, x, y, size, fill, align = "left") {
+    ctx.font = `700 ${size}px Menlo, Consolas, monospace`;
+    ctx.textAlign = align;
+    ctx.textBaseline = "middle";
+    ctx.fillStyle = fill;
+    ctx.fillText(text, x, y);
+}
+
+function pulsePosition(packet, now) {
+    if (now < packet.first) return point(INBOUND, (now - packet.start) / (packet.first - packet.start));
+    if (now < packet.second) {
+        return point(LINE_ROUTES[packet.group], (now - packet.first) / (packet.second - packet.first));
+    }
+    const choice = packet.group * 2 + packet.level;
+    return point(GATE_ROUTES[choice], (now - packet.second) / (packet.end - packet.second));
+}
+
+function station(ctx, x, y, tag, engaged) {
+    ctx.beginPath();
+    ctx.arc(x, y, 15, 0, Math.PI * 2);
+    ctx.fillStyle = engaged ? "#234743" : "#1a313c";
+    ctx.fill();
+    ctx.strokeStyle = engaged ? "#8be9cc" : "#5b818d";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+    label(ctx, tag, x, y + 1, 12, "#eaf5ed", "center");
+}
+
+function createMap(canvas) {
+    const ctx = canvas.getContext("2d");
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const backing = document.createElement("canvas");
+    backing.width = WIDTH;
+    backing.height = HEIGHT;
+    const grid = backing.getContext("2d");
+
+    grid.fillStyle = "#5e879331";
+    for (let y = 15; y < HEIGHT; y += 18) {
+        for (let x = 12; x < WIDTH; x += 18) grid.fillRect(x, y, 1.5, 1.5);
+    }
+
+    return (run, featured, mode) => {
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+        const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+        ctx.setTransform(width / WIDTH, 0, 0, height / HEIGHT, 0, 0);
+        ctx.clearRect(0, 0, WIDTH, HEIGHT);
+        ctx.drawImage(backing, 0, 0);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+
+        const [group, level] = run.switches;
+        const currentGate = group * 2 + level;
+        for (const route of [INBOUND, ...LINE_ROUTES, ...GATE_ROUTES]) {
+            track(ctx, route, "#101b23", 15);
+            track(ctx, route, "#294856", 10);
+        }
+        for (const route of [INBOUND, LINE_ROUTES[group], GATE_ROUTES[currentGate]]) {
+            track(ctx, route, "#497d79", 8);
+            track(ctx, route, "#94dac5", 2.5);
+        }
+
+        station(ctx, 254, 180, "1", group === 1);
+        station(ctx, 470, LINE_Y[0], "2", group === 0);
+        station(ctx, 470, LINE_Y[1], "2", group === 1);
+        box(ctx, 45, 159, 53, 42, "#182f3a", "#577682");
+        label(ctx, "IN", 71, 181, 16, "#d8ede9", "center");
+        label(ctx, "NORTH LINE", 346, 84, 13, "#9eb7bc");
+        label(ctx, "SOUTH LINE", 346, 280, 13, "#9eb7bc");
+        label(ctx, "DESTINATIONS", 653, 31, 12, "#a4bcc2");
+
+        for (let i = 0; i < GATE_Y.length; i++) {
+            const y = GATE_Y[i];
+            const requested = featured === i;
+            const selected = currentGate === i;
+            const color = COLORS[i];
+            box(ctx, 634, y - 22, 115, 44,
+                requested ? color : selected ? "#254449" : "#152a35",
+                requested || selected ? color : "#35515f");
+            label(ctx, routeName(i), 656, y + 1, 23, requested ? "#101820" : color, "center");
+            label(ctx, i % 2 ? "LOWER" : "UPPER", 679, y + 1, 13, requested ? "#152631" : "#c3d5d7");
+        }
+
+        if (mode === "idle") {
+            ctx.fillStyle = COLORS[featured] || COLORS[0];
+            ctx.beginPath();
+            ctx.arc(133, 180, 7, 0, Math.PI * 2);
+            ctx.fill();
+            return;
+        }
+
+        for (const packet of run.packets) {
+            if (packet.start > run.elapsed || packet.hit !== null) continue;
+            const [x, y] = pulsePosition(packet, run.elapsed);
+            ctx.fillStyle = COLORS[packet.target];
+            if (!motion.matches) {
+                ctx.shadowBlur = 21;
+                ctx.shadowColor = COLORS[packet.target];
+            }
+            ctx.beginPath();
+            ctx.arc(x, y, 11, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+            label(ctx, routeName(packet.target), x, y + 1, 11, "#101920", "center");
+        }
+    };
+}
+
+
+const get = id => document.getElementById(id);
+const els = Object.fromEntries([
+    "station", "time", "score", "streak", "incoming-label", "destination", "next", "map", "yard-note", "last-delivery",
+    "switch-one", "switch-two", "group", "level", "group-action", "level-action", "direction", "secondary", "primary", "restart", "sound",
+    "course", "course-detail", "best", "announcement",
+].map(id => [id, get(id)]));
+const switches = [els["switch-one"], els["switch-two"]];
+const altitude = ["Upper", "Lower"];
+const lines = ["North", "South"];
+const paintMap = createMap(els.map);
+const root = document.querySelector("main");
+const keyName = {KeyA: 0, KeyL: 1};
+
+let run;
+let mode = "idle";
+let startedAt = 0;
+let frame = 0;
+let sound = false;
+let audio;
+let latestResult;
+let bests = loadBests();
+
+function loadBests() {
+    try {
+        const saved = JSON.parse(localStorage.getItem("skyline-switch-best-v1")) || {};
+        return Object.fromEntries(STAGES.map(({id}) => [id, clampScore(saved[id])]));
+    } catch {
+        return {};
+    }
+}
+
+function clampScore(value) {
+    return Number.isInteger(value) && value >= 0 && value <= 20_000 ? value : 0;
+}
+
+function saveBest() {
+    const previous = bests[run.stageId] || 0;
+    if (run.score <= previous) return;
+    bests[run.stageId] = run.score;
+    try {
+        localStorage.setItem("skyline-switch-best-v1", JSON.stringify(bests));
+    } catch { /* local best for this page still works */
+    }
+}
+
+function setText(node, text) {
+    const value = String(text);
+    if (node.textContent !== value) node.textContent = value;
+}
+
+function announce(text) {
+    setText(els.announcement, text);
+}
+
+function tone(hit) {
+    if (!sound || !audio || audio.state !== "running") return;
+    const wave = audio.createOscillator();
+    const gain = audio.createGain();
+    const time = audio.currentTime;
+    wave.type = "sine";
+    wave.frequency.setValueAtTime(hit ? 550 : 161, time);
+    wave.frequency.exponentialRampToValueAtTime(hit ? 822 : 102, time + .095);
+    gain.gain.setValueAtTime(.0001, time);
+    gain.gain.exponentialRampToValueAtTime(.095, time + .019);
+    gain.gain.exponentialRampToValueAtTime(.0001, time + .14);
+    wave.connect(gain);
+    gain.connect(audio.destination);
+    wave.start();
+    wave.stop(time + .15);
+}
+
+function fixtureTitle(target) {
+    return `${routeName(target)} · ${lines[Math.floor(target / 2)]} · ${altitude[target % 2]}`;
+}
+
+function describeSwitch(index, current, desired, locked, canRoute) {
+    const names = index === 0 ? lines : altitude;
+    const hint = index === 0 ? els["group-action"] : els["level-action"];
+    const mustChange = canRoute && !locked && current !== desired;
+    const state = !canRoute ? "" : locked ? "Locked for this packet" : mustChange
+        ? `Switch to ${names[desired]}` : "Ready for this packet";
+    const control = index === 0 ? "line" : "gate";
+    switches[index].dataset.action = mustChange ? "change" : canRoute && !locked ? "ready" : "";
+    const label = `Player ${index + 1}, ${control}. ${names[current]}. ${state} Shortcut ${index === 0 ? "A" : "L"}.`;
+    if (switches[index].getAttribute("aria-label") !== label) switches[index].setAttribute("aria-label", label);
+    setText(hint, state);
+}
+
+function render() {
+    const [group, level] = run.switches;
+    const remaining = run.packets.filter(p => p.hit === null);
+    const openRoutes = remaining.filter(p => p.level === null);
+    const focus = openRoutes[0] ?? remaining[0];
+    const next = openRoutes[1];
+    const featured = focus?.target ?? -1;
+    const elapsed = run.elapsed;
+    const event = run.packets.findLast(p => p.hit !== null);
+    const end = mode === "ended";
+
+    setText(els.time, Math.max(0, (DURATION - elapsed) / 1000).toFixed(1));
+    setText(els.score, run.score);
+    setText(els.streak, run.streak);
+    setText(els.group, lines[group]);
+    setText(els.level, altitude[level]);
+    const canRoute = Boolean(focus) && (mode === "idle" || mode === "running");
+    describeSwitch(0, group, Math.floor(featured / 2), focus?.group !== null, canRoute);
+    describeSwitch(1, level, featured % 2, focus?.level !== null, canRoute);
+    switches.forEach(button => {
+        button.disabled = mode === "paused" || end;
+    });
+
+    const lead = mode === "idle" ? "First delivery" : remaining.length ? "Route to" : "Yard clear";
+    setText(els["incoming-label"], lead);
+    setText(els.destination, focus ? fixtureTitle(featured) : "All packets processed");
+    els.destination.dataset.gate = featured;
+    els.next.hidden = mode === "idle" || !next;
+    setText(els.next, next ? `On deck · ${fixtureTitle(next.target)}` : "");
+
+    let note = "Set both switches to the lit gate.";
+    if (focus && mode === "running") {
+        const targetLine = lines[Math.floor(featured / 2)];
+        const floor = altitude[featured % 2];
+        note = focus.group === null ? `${routeName(featured)} needs ${targetLine} line + ${floor} gate.`
+            : focus.level === null ? `Line locked · ${lines[focus.group]}. Gate target · ${floor}.`
+                : `Route locked · heading for ${routeName(focus.group * 2 + focus.level)}.`;
+    } else if (!focus) {
+        note = "All deliveries counted.";
+    } else if (mode === "paused") {
+        note = "Switchyard paused.";
+    }
+    setText(els["yard-note"], note);
+    const verdict = els["last-delivery"];
+    verdict.hidden = !event || elapsed - event.end > 950;
+    if (event) {
+        verdict.dataset.hit = event.hit;
+        setText(verdict, event.hit ? `Delivered · ${routeName(event.target)}` : `Missed · ${routeName(event.target)}`);
+    }
+    paintMap(run, featured, mode);
+}
+
+function setMode(nextMode) {
+    mode = nextMode;
+    const copy = {
+        idle: ["Yard ready", "Start run", "Switch line first, then gate. Deliver the lit letter.", "Share the keys or play solo."],
+        running: ["Yard live", "Pause", "Guide each packet to its lit gate.", "A switches line. L switches gate."],
+        paused: ["Paused", "Resume", "The clock is paused.", "Resume when both players are ready."],
+        ended: ["Run complete", "Run again", `${run.hits} delivered · ${run.misses} missed`, `Best streak ${run.bestStreak}. Change course or replay.`],
+    }[mode];
+    setText(els.station, copy[0]);
+    els.station.parentElement.dataset.state = mode;
+    els.primary.replaceChildren(document.createTextNode(copy[1] + " "));
+    const arrow = document.createElement("span");
+    arrow.textContent = mode === "running" ? "Ⅱ" : "→";
+    arrow.setAttribute("aria-hidden", "true");
+    els.primary.append(arrow);
+    setText(els.direction, copy[2]);
+    setText(els.secondary, copy[3]);
+    els.restart.hidden = mode !== "paused";
+    els.course.disabled = mode === "running" || mode === "paused";
+    setText(els.best, bests[run.stageId] ? bests[run.stageId] : "—");
+    render();
+}
+
+function reset() {
+    cancelAnimationFrame(frame);
+    run = createRun(els.course.value);
+    latestResult = null;
+    setMode("idle");
+}
+
+function evaluateNow(now) {
+    advance(run, now - startedAt);
+    const recent = run.packets.findLast(p => p.hit !== null);
+    if (recent && recent.id !== latestResult) {
+        latestResult = recent.id;
+        tone(recent.hit);
+    }
+
+    if (run.status === "ended") {
+        saveBest();
+        setMode("ended");
+        announce(`Run complete. ${run.hits} delivered, ${run.misses} missed. Score ${run.score}.`);
+        return false;
+    }
+    return true;
+}
+
+function tick(now) {
+    if (mode !== "running" || !evaluateNow(now)) return;
+    render();
+    frame = requestAnimationFrame(tick);
+}
+
+function play() {
+    if (mode === "ended") reset();
+    startedAt = performance.now() - run.elapsed;
+    setMode("running");
+    els.primary.focus({preventScroll: true});
+    announce("Run started. A switches the line. L switches the gate.");
+    frame = requestAnimationFrame(tick);
+}
+
+function pause() {
+    if (mode !== "running") return;
+    cancelAnimationFrame(frame);
+    if (!evaluateNow(performance.now())) return;
+    setMode("paused");
+    announce("Run paused.");
+}
+
+function toggle(which) {
+    if (mode === "idle") {
+        flip(run, which, 0);
+    } else if (mode === "running") {
+        const now = performance.now();
+        if (evaluateNow(now)) flip(run, which, now - startedAt);
+    }
+    render();
+}
+
+for (const stage of STAGES) {
+    const option = document.createElement("option");
+    option.value = stage.id;
+    option.textContent = stage.label;
+    els.course.append(option);
+}
+
+function courseChanged() {
+    setText(els["course-detail"], STAGES.find(stage => stage.id === els.course.value)?.description || "");
+    reset();
+}
+
+els.course.addEventListener("change", courseChanged);
+els.primary.addEventListener("click", () => mode === "running" ? pause() : play());
+els.restart.addEventListener("click", () => {
+    reset();
+    els.primary.focus({preventScroll: true});
+});
+switches.forEach((button, i) => button.addEventListener("click", () => toggle(i)));
+const yard = document.querySelector(".yard");
+root.addEventListener("click", event => {
+    if (mode === "running" && !event.target.closest("button, select, a, input")) {
+        yard.focus({preventScroll: true});
+    }
+});
+
+root.addEventListener("keydown", event => {
+    if (event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.target instanceof HTMLSelectElement) return;
+    if (event.code in keyName && (mode === "idle" || mode === "running")) {
+        event.preventDefault();
+        toggle(keyName[event.code]);
+    } else if (event.code === "Escape" && mode === "running") {
+        pause();
+        els.primary.focus({preventScroll: true});
+    }
+});
+
+els.sound.addEventListener("click", async () => {
+    if (!sound) {
+        try {
+            audio ??= new AudioContext();
+            await audio.resume();
+        } catch {
+            announce("Sound is unavailable in this browser.");
+            return;
+        }
+    }
+    sound = !sound;
+    els.sound.setAttribute("aria-pressed", sound);
+    if (sound) tone(true);
+});
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) pause();
+});
+window.addEventListener("resize", render);
+courseChanged();
+
+</script>
+</body>
+</html>

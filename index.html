@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#0b141c">
+  <title>Skyline Switch</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="masthead">
+      <div class="identity">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <div><h1>Skyline <em>Switch</em></h1><p>A 45-second co-op routing game</p></div>
+      </div>
+      <button id="sound" class="quiet audio" type="button" aria-pressed="false"><span aria-hidden="true">◖))</span> Sound</button>
+    </header>
+
+    <section class="console" aria-label="Switchyard">
+      <div class="station-bar">
+        <div class="station"><i aria-hidden="true"></i><span id="station">Yard ready</span></div>
+        <dl class="meters">
+          <div><dt>Time</dt><dd id="time">45.0</dd></div>
+          <div><dt>Score</dt><dd id="score">0</dd></div>
+          <div><dt>Streak</dt><dd id="streak">0</dd></div>
+        </dl>
+      </div>
+      <div class="work">
+        <figure class="yard" aria-label="Switchyard map" tabindex="-1">
+          <div class="incoming">
+            <span id="incoming-label">First delivery</span>
+            <strong id="destination" data-gate="0">A · Upper</strong>
+            <span id="next" class="next" hidden></span>
+          </div>
+          <canvas id="map" width="800" height="360" aria-hidden="true"></canvas>
+          <figcaption>
+            <i aria-hidden="true"></i><span id="yard-note">Set both switches to the lit gate.</span>
+            <span id="last-delivery" hidden></span>
+          </figcaption>
+        </figure>
+        <aside class="controls" aria-label="Switch controls">
+          <div class="switches">
+            <button id="switch-one" class="switch" type="button" aria-keyshortcuts="A">
+              <span class="switch-role"><span>Player 1</span> Line</span>
+              <strong id="group">North</strong>
+              <small id="group-action"></small>
+              <kbd>A</kbd>
+            </button>
+            <button id="switch-two" class="switch" type="button" aria-keyshortcuts="L">
+              <span class="switch-role"><span>Player 2</span> Gate</span>
+              <strong id="level">Upper</strong>
+              <small id="level-action"></small>
+              <kbd>L</kbd>
+            </button>
+          </div>
+          <div class="dispatch">
+            <div class="dispatch-copy">
+              <p id="direction">Switch line first, then gate. Deliver the lit letter.</p>
+              <p id="secondary">Share the keys or play solo.</p>
+            </div>
+            <button id="primary" class="primary" type="button">Start run <span aria-hidden="true">→</span></button>
+            <button id="restart" class="quiet restart" type="button" hidden>End and reset</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+    <section class="foot" aria-label="Course and best run">
+      <div class="course">
+        <label for="course">Course</label>
+        <select id="course"></select>
+        <span id="course-detail"></span>
+      </div>
+      <div class="best">
+        <span>Local best <strong id="best">—</strong></span>
+        <span class="privacy">On this device</span>
+      </div>
+    </section>
+    <p id="announcement" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  </main>
+  <noscript><p>Skyline Switch requires JavaScript to run this local game.</p></noscript>
+  <script type="module" src="./ui.mjs"></script>
+</body>
+</html>
